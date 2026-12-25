@@ -283,3 +283,21 @@ figcaption{text-align:center;padding-top:1.4rem}
 @media(max-width:345px){
  .titleA .actions .pill{padding-inline:8px!important;font-size:.79rem}
 }
+
+/* The trailer leads the four chapter films. */
+.films .play-all{margin:24px auto 0}
+.clip.trailer button{box-shadow:0 0 0 1px #edc68588}
+.clip.trailer img{object-position:50% 26%}
+.clip.trailer h3{color:var(--accent)}
+@media(min-width:921px){
+ .clips{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .clip h3{font-size:clamp(1.23rem,1.8vw,2.12rem)}
+}
+@media(max-width:920px){
+ .clip.trailer{grid-column:1/-1}
+ .clip.trailer button{aspect-ratio:2/1}
+ .clip.trailer img{object-position:50% 17%}
+ .clip.trailer .round{left:auto;right:5%;top:auto;bottom:9%;transform:none}
+ .clip.trailer small{right:auto;left:12px}
+}
+@media(max-width:390px){.films .play-all{font-size:.84rem;padding-inline:14px}}
