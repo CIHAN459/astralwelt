@@ -1,4 +1,5 @@
 'use strict';
+const tr=document.documentElement.lang==='tr';
 const $=(selector,root=document)=>root.querySelector(selector), all=(selector,root=document)=>Array.from(root.querySelectorAll(selector));
 const header=$('header'), menu=$('#menu'), music=$('#audio'), sound=$('.music'), motion=$('.motion');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -6,12 +7,23 @@ function toggleMenu(show){header.classList.toggle('open',show);menu.setAttribute
 menu.onclick=()=>toggleMenu(!header.classList.contains('open'));
 document.addEventListener('click',e=>{if(!menu.contains(e.target))toggleMenu(false)});
 const anchors=all('nav a'), sections=all('main section[id]');
+const languageLinks=all('.languages a');
+// Keep readers in their current section when switching languages.
+const compactHeader=matchMedia('(max-width:420px)');
+const pdfLink=$('.navpdf');
+function positionDownload(){
+ if(compactHeader.matches)$('#nav').append(pdfLink);
+ else menu.before(pdfLink);
+}
+positionDownload();
+compactHeader.addEventListener('change',positionDownload);
 let active='';
 function scrollState(){
  header.classList.toggle('scrolled',scrollY>25);
  let id=sections.filter(el=>el.getBoundingClientRect().top<=innerHeight*.38).at(-1)?.id||'start';
  if(id===active)return;
  active=id;
+ languageLinks.forEach(a=>{a.hash=id==='start'?'':id});
  anchors.forEach(a=>{const yes=a.hash==='#'+id;a.classList.toggle('active',yes);yes?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current')});
 }
 scrollState();addEventListener('scroll',scrollState,{passive:true});addEventListener('resize',scrollState);
@@ -21,7 +33,8 @@ if('IntersectionObserver' in window&&!reduced.matches){
 }
 function setMotion(pause){
  document.body.classList.toggle('still',pause);
- motion.title=pause?'Animation starten':'Animation pausieren';motion.setAttribute('aria-label',motion.title);
+ motion.title=tr?(pause?'Animasyonu başlat':'Animasyonu duraklat'):(pause?'Animation starten':'Animation pausieren');
+ motion.setAttribute('aria-label',motion.title);
  if(pause)all('.waiting').forEach(el=>el.classList.remove('waiting'));
  window.dispatchEvent(new Event('cosmosupdate'));
 }
@@ -30,11 +43,17 @@ reduced.addEventListener('change',e=>setMotion(e.matches));
 music.volume=.6;
 function musicState(){
  const playing=!music.paused;
- sound.setAttribute('aria-label',playing?'Musik ausschalten':'Musik einschalten');sound.setAttribute('aria-pressed',String(playing));sound.lastElementChild.textContent=playing?'Ton an':'Ton aus'
+ sound.setAttribute('aria-label',tr?(playing?'Müziği kapat':'Müziği aç'):(playing?'Musik ausschalten':'Musik einschalten'));
+ sound.setAttribute('aria-pressed',String(playing));
+ sound.lastElementChild.textContent=tr?(playing?'Ses açık':'Ses kapalı'):(playing?'Ton an':'Ton aus');
 }
 music.onplay=music.onplaying=music.onpause=musicState;
 sound.onclick=()=>music.paused?music.play().catch(musicState):music.pause();
-const texts=[
+const texts=tr?[
+ ['Özgürlük bedenim için ne demek?','Tahliye olduğumda kapı açıktı. Dışarıda attığım her adımda, yeniden özgürce hareket edebilmemin ne kadar zaman alacağını fark ediyordum.'],
+ ['Bundan ne kadar eminim?','Bazen birinin bana karşı olduğundan emindim. Bugün kendime soruyorum. Gerçekten ne biliyordum, onun sözlerine ben hangi anlamları yüklemiştim?'],
+ ['Bir andan geriye ne kalır?','Kırmızı yakutu düşündüğümde büyükannem yine yanımda. O zamanlar hikâyelerini dinlerdim. Bugün o hikâyelerde köklerimden bir iz arıyorum.']
+]:[
  ['Was bedeutet Freiheit für meinen Körper?','Nach der Haft war die Tür offen. Mit jedem Schritt draußen merkte ich, wie lange es dauern würde, bis ich mich wieder frei bewegen konnte.'],
  ['Wie sicher bin ich mir?','Manchmal war ich überzeugt, jemand sei gegen mich. Heute frage ich mich, was ich wirklich wusste und was ich in seine Worte hineingehört hatte.'],
  ['Was bleibt von einem Augenblick?','Wenn ich an den roten Rubin denke, ist meine Großmutter wieder da. Damals hörte ich ihre Geschichten. Heute suche ich darin ein Stück meiner Herkunft.']
@@ -46,7 +65,10 @@ function think(i){
 }
 all('.choices button').forEach((b,i)=>b.onclick=()=>think(i));all('[data-think]').forEach(a=>a.onclick=()=>think(+a.dataset.think));think(0);
 const reader=$('#reader'),chapter=$('#chapter'),page=$('#pages'),area=$('#text');
-function nameOf(i){return i===0?'Vorwort':i===12?'Schlusswort':'Kapitel '+i}
+function nameOf(i){
+ if(tr)return i===0?'Önsöz':i===12?'Sonsöz':i+'. Bölüm';
+ return i===0?'Vorwort':i===12?'Schlusswort':'Kapitel '+i
+}
 BUCH.forEach((c,i)=>chapter.add(new Option((i?nameOf(i)+' · ':'')+c.title,i)));
 let current=0, size=0;
 function readChapter(i){
@@ -55,6 +77,8 @@ function readChapter(i){
  head.textContent=entry.title;tag.textContent=i===0?'Cihan Dalgıç':nameOf(i);
  area.replaceChildren(tag,head,...entry.p.map((t,k)=>{const p=document.createElement(entry.heads?.includes(k)?'h3':'p');p.textContent=t;return p}));
  $('#before').disabled=i===0;$('#after').textContent=i===BUCH.length-1?'Buch schließen':'Weiter zum '+(i===11?'Schlusswort':'Kapitel '+(i+1));
+ if(tr)$('#after').textContent=i===12?'Kitabı kapat':i===11?'Sonsöze geç':(i+1)+'. bölüme geç';
+ tag.lang=document.documentElement.lang;
  page.scrollTop=0;
 }
 chapter.onchange=()=>readChapter(+chapter.value);
@@ -78,7 +102,12 @@ function view(i){
  if(!light.open)light.showModal();
 }
 photos.forEach((b,i)=>b.onclick=()=>view(i));
-const descriptions=['Der kleine Cihan hält den Rubin in der Hand, während seine Großmutter Geschichten erzählt.','Im Heimstudio seines Freundes in Kiel nimmt Cihan Rap auf.','Am 23. Januar 2018 verlässt Cihan nach mehr als sechseinhalb Jahren die Haft.','Ein leuchtendes Ornament, wie Cihan es in seiner Erinnerung wahrnahm.'];
+const descriptions=tr?[
+ 'Büyükannesi hikâyeler anlatırken küçük Cihan elinde yakutu tutuyor.',
+ 'Cihan, Kiel’de arkadaşının ev stüdyosunda rap kaydı yapıyor.',
+ 'Cihan, altı buçuk yılı aşkın bir sürenin ardından 23 Ocak 2018’de cezaevinden çıkıyor.',
+ 'Cihan’ın hatırladığı hâliyle ışık saçan bir motif.'
+]:['Der kleine Cihan hält den Rubin in der Hand, während seine Großmutter Geschichten erzählt.','Im Heimstudio seines Freundes in Kiel nimmt Cihan Rap auf.','Am 23. Januar 2018 verlässt Cihan nach mehr als sechseinhalb Jahren die Haft.','Ein leuchtendes Ornament, wie Cihan es in seiner Erinnerung wahrnahm.'];
 function watch(i){
  if(!screen.open){wasPlaying=!music.paused;music.pause();screen.showModal()}
  film=(i+clips.length)%clips.length;
@@ -108,13 +137,15 @@ const share=$('#share'),link=$('#share input'),copy=$('#share .primary');
 $('#shareOpen').onclick=async()=>{
  const local=location.protocol==='file:'||['127.0.0.1','localhost','[::1]'].includes(location.hostname);
  link.hidden=copy.hidden=local;copy.style.display=local?'none':'flex';
- if(local){$('#share p').textContent='Diese Vorschau läuft auf deinem PC. Nach der Veröffentlichung kannst du hier den öffentlichen Link kopieren.'}
+ if(local){$('#share p').textContent=tr?'Bu önizleme bilgisayarınızda çalışıyor. Site yayımlandığında bağlantıyı buradan kopyalayabilirsiniz.':'Diese Vorschau läuft auf deinem PC. Nach der Veröffentlichung kannst du hier den öffentlichen Link kopieren.'}
  else{
-  link.value=document.querySelector('link[rel=canonical]').href;copy.textContent='Link kopieren';$('#share p').textContent='Know the Legend – Eine Reise in die Astralwelt';
+  link.value=document.querySelector('link[rel=canonical]').href;
+  copy.textContent=tr?'Bağlantıyı kopyala':'Link kopieren';
+  $('#share p').textContent=$('meta[property="og:title"]').content;
   if(navigator.share)try{await navigator.share({url:link.value,title:document.title});return}catch(e){if(e.name==='AbortError')return}
  }
  share.showModal();
 };
-copy.onclick=async()=>{try{await navigator.clipboard.writeText(link.value);copy.textContent='Kopiert'}catch{link.focus();link.select();copy.textContent='Markierten Link kopieren'}};
+copy.onclick=async()=>{try{await navigator.clipboard.writeText(link.value);copy.textContent=tr?'Kopyalandı':'Kopiert'}catch{link.focus();link.select();copy.textContent=tr?'Seçili bağlantıyı kopyala':'Markierten Link kopieren'}};
 
 
