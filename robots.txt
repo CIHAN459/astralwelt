@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://cihan459.github.io/astralwelt/sitemap.xml
