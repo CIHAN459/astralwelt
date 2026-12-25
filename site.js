@@ -103,12 +103,12 @@ function view(i){
 }
 photos.forEach((b,i)=>b.onclick=()=>view(i));
 const descriptions=tr?[
- 'Cihan Dalgıç’ın otobiyografisi • Astral Âleme Yolculuk',
+ 'İstanbul’dan Hamburg’un St. Pauli semtine uzanan bir soru. Özgürlük ne demek?',
  'Büyükannesi hikâyeler anlatırken küçük Cihan elinde yakutu tutuyor.',
  'Cihan, Kiel’de arkadaşının ev stüdyosunda rap kaydı yapıyor.',
  'Cihan, altı buçuk yılı aşkın bir sürenin ardından 23 Ocak 2018’de cezaevinden çıkıyor.',
  'Cihan’ın hatırladığı hâliyle ışık saçan bir motif.'
-]:['Cihan Dalgıçs Autobiografie • Eine Reise in die Astralwelt','Der kleine Cihan hält den Rubin in der Hand, während seine Großmutter Geschichten erzählt.','Im Heimstudio seines Freundes in Kiel nimmt Cihan Rap auf.','Am 23. Januar 2018 verlässt Cihan nach mehr als sechseinhalb Jahren die Haft.','Ein leuchtendes Ornament, wie Cihan es in seiner Erinnerung wahrnahm.'];
+]:['Istanbul, Hamburg-St. Pauli und die Frage, was Freiheit bedeutet.','Der kleine Cihan hält den Rubin in der Hand, während seine Großmutter Geschichten erzählt.','Im Heimstudio seines Freundes in Kiel nimmt Cihan Rap auf.','Am 23. Januar 2018 verlässt Cihan nach mehr als sechseinhalb Jahren die Haft.','Ein leuchtendes Ornament, wie Cihan es in seiner Erinnerung wahrnahm.'];
 function watch(i){
  if(!screen.open){wasPlaying=!music.paused;music.pause();screen.showModal()}
  film=(i+clips.length)%clips.length;
