@@ -1,4 +1,10 @@
 footer{flex-wrap:wrap}
+footer .admin-link{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:#98a5c3}
+footer .admin-link:hover,footer .admin-link:focus-visible{color:var(--accent);background:#ffffff0d}
+@media(max-width:740px),(max-aspect-ratio:9/10){
+  footer>span{width:calc(100% - 64px)}
+  footer .admin-link{order:5}
+}
 #analytics-choice{
   position:fixed;z-index:15;bottom:max(16px,env(safe-area-inset-bottom));right:18px;
   width:min(390px,calc(100% - 36px));padding:21px 23px;max-height:85svh;overflow:auto;
