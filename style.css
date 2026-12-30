@@ -290,16 +290,19 @@ figcaption{text-align:center;padding-top:1.4rem}
 .clip.trailer img{object-position:50% 26%}
 .clip.trailer h3{color:var(--accent)}
 @media(min-width:921px){
- .clips{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .clips{grid-template-columns:repeat(3,minmax(0,1fr))}
  .clip h3{font-size:clamp(1.23rem,1.8vw,2.12rem)}
 }
-@media(max-width:920px){
- .clip.trailer{grid-column:1/-1}
- .clip.trailer button{aspect-ratio:2/1}
- .clip.trailer img{object-position:50% 17%}
- .clip.trailer .round{left:auto;right:5%;top:auto;bottom:9%;transform:none}
- .clip.trailer small{right:auto;left:12px}
+@media(min-width:1260px){
+ .clips{grid-template-columns:repeat(6,minmax(0,1fr));gap:1.35vw}
+ .clip h3{font-size:clamp(1.2rem,1.52vw,2rem)}
 }
+.clip{min-width:0}
+.clip h3{overflow-wrap:anywhere}
+.clip.omen{scroll-margin-top:7rem}
+.clip.omen button{box-shadow:0 0 0 1px #edc68588}
+.clip .excerpt-label{position:absolute;left:9px;top:10px;background:#01081ada;color:#ffebbc;padding:5px 9px;border-radius:6px;font-size:.875rem;letter-spacing:.025em}
+
 @media(max-width:390px){.films .play-all{font-size:.84rem;padding-inline:14px}}
 
 /* Keep the language switch clear of the navigation and the book download. */
